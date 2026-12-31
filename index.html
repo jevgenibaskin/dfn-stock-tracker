@@ -358,12 +358,16 @@ function statusClass(s) {
   return map[s] || 'status-unknown';
 }
 
+// IMEI -> Hemuli status events (only real 15-digit IMEIs; UUIDs stay plain text)
+function imeiLink(imei) {
+  return /^\d{15}$/.test(imei) ? `<a href="https://hemuli.swappie.cloud/admin/status/eventrow/?q=${imei}" target="_blank" rel="noopener noreferrer" title="Open in Hemuli" style="color:inherit;text-decoration:underline;">${imei}</a>` : imei;
+}
 function recallRowHtml(r) {
   const days = r.days_in_status != null ? r.days_in_status : '—';
   const sinceDate = r.first_seen_date || '—';
   // Highlight long-standing devices in red
   const daysCls = (typeof r.days_in_status === 'number' && r.days_in_status >= 14) ? 'style="color:var(--down); font-weight:600;"' : '';
-  return `<tr><td class="imei">${r.imei}</td><td class="desc">${r.model}</td><td class="class-col">${r.product_class}</td><td><span class="site-flag site-${r.site}">${r.site}</span></td><td><span class="status-pill ${statusClass(r.status)}">${r.status}</span></td><td class="location">${r.location || '—'}</td><td ${daysCls}>${days}</td><td class="class-col">${sinceDate}</td></tr>`;
+  return `<tr><td class="imei">${imeiLink(r.imei)}</td><td class="desc">${r.model}</td><td class="class-col">${r.product_class}</td><td><span class="site-flag site-${r.site}">${r.site}</span></td><td><span class="status-pill ${statusClass(r.status)}">${r.status}</span></td><td class="location">${r.location || '—'}</td><td ${daysCls}>${days}</td><td class="class-col">${sinceDate}</td></tr>`;
 }
 
 function populateRecallFilters() {
